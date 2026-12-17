@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fearless Voice</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>Fearless Voice</h1>
+        <p>Anonymous Complaint & Resolution Management System</p>
+    </header>
+
+    <main>
+        <h2>Your Voice Matters!</h2>
+
+        <p>
+            Don't just collect complaints.
+            Make sure problems get solved.
+        </p>
+
+        <p>
+            Share your concerns safely.
+            Track your complaints until they are resolved.
+        </p>
+
+        <a href="{{ url_for('complaint') }}">
+    <button type="button">Submit a Complaint</button>
+        </a>
+    <a href="{{ url_for('track') }}">
+    <button type="button">Track Your Complaint</button>
+        </a>
+    </main>
+
+    <footer>
+        <p>Fearless Voice - Your Voice, Your Rights.</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Department Dashboard - Fearless Voice</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>Fearless Voice</h1>
+        <p>{{ department }} Dashboard</p>
+    </header>
+
+    <main>
+        <h2>Assigned Complaints</h2>
+
+        {% if complaints %}
+
+            {% for complaint in complaints %}
+                <div>
+                    <h3>Complaint ID: {{ complaint[0] }}</h3>
+
+                    <p><strong>Institution:</strong> {{ complaint[1] }}</p>
+                    <p><strong>Description:</strong> {{ complaint[2] }}</p>
+                    <p><strong>Status:</strong> {{ complaint[3] }}</p>
+                    <form action="/department_update_status/{{ complaint[0] }}" method="POST">
+
+    <label>Update Status:</label>
+
+    <select name="status" required>
+        <option value="">Select Status</option>
+        <option value="Assigned">Assigned</option>
+        <option value="Under Investigation">Under Investigation</option>
+        <option value="Action In Progress">Action In Progress</option>
+        <option value="Solution Proposed">Solution Proposed</option>
+    </select>
+
+    <button type="submit">Update Status</button>
+
+</form>
+                    <p><strong>Department:</strong> {{ complaint[4] }}</p>
+                    <p><strong>Solution:</strong> {{ complaint[5] }}</p>
+                    <p><strong>Category:</strong> {{ complaint[6] }}</p>
+
+                    <hr>
+                </div>
+            {% endfor %}
+
+        {% else %}
+            <p>No complaints assigned to this department.</p>
+        {% endif %}
+
+        <a href="/management">Back to Management Dashboard</a>
+    </main>
+
+    <footer>
+        <p>Fearless Voice - Your Voice, Your Rights.</p>
+    </footer>
+
+</body>
+</html>

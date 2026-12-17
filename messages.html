@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anonymous Messages - Fearless Voice</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>Fearless Voice</h1>
+        <p>Anonymous Communication</p>
+    </header>
+
+    <main>
+        <h2>Complaint Messages</h2>
+
+        <p>Complaint ID: {{ complaint_id }}</p>
+
+        <h3>Message History</h3>
+
+        {% for message in messages %}
+            <div>
+                <p><strong>{{ message[2] }}:</strong></p>
+                <p>{{ message[3] }}</p>
+                <small>{{ message[4] }}</small>
+                <hr>
+            </div>
+        {% else %}
+            <p>No messages yet. Start a conversation.</p>
+        {% endfor %}
+
+        <h3>Send a Message</h3>
+
+        <form method="POST">
+            <label>Select Sender:</label>
+            <select name="sender" required>
+                <option value="">Choose Sender</option>
+                <option value="Student">Student</option>
+                <option value="Management">Management</option>
+            </select>
+
+            <br><br>
+
+            <label>Enter Message:</label>
+            <textarea name="message"
+                      placeholder="Type your message..."
+                      required></textarea>
+
+            <br><br>
+
+            <button type="submit">Send Message</button>
+        </form>
+
+        <br>
+
+        <a href="{{ url_for('home') }}">Back to Home</a>
+    </main>
+
+    <footer>
+        <p>Fearless Voice - Your Voice, Your Rights.</p>
+    </footer>
+
+</body>
+</html>

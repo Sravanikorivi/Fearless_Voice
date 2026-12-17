@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Track Complaint - Fearless Voice</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>Fearless Voice</h1>
+        <p>Anonymous Complaint & Resolution Management System</p>
+    </header>
+
+    <main>
+        <h2>Track Your Complaint</h2>
+
+        <p>Enter your Complaint ID to check its status.</p>
+
+        <form action="{{ url_for('track_complaint') }}" method="POST">
+
+            <label for="complaint_id">Complaint ID</label>
+            <br>
+
+            <input
+                type="number"
+                id="complaint_id"
+                name="complaint_id"
+                placeholder="Enter your Complaint ID"
+                min="1"
+                required
+            >
+
+            <br><br>
+
+            <button type="submit">Track Complaint</button>
+
+        </form>
+    </main>
+
+    <footer>
+        <p>Fearless Voice - Your Voice, Your Rights.</p>
+    </footer>
+
+</body>
+</html>

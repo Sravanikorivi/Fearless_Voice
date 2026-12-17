@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Management Dashboard - Fearless Voice</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>Fearless Voice</h1>
+        <p>Management Dashboard</p>
+    </header>
+
+    <main>
+        <h2>Submitted Complaints</h2>
+        <a href="/export_complaints" class="export-button">
+            Export Complaints to CSV
+        </a>
+        <p>View and manage all submitted complaints.</p>
+
+        <!-- Search Box -->
+        <div class="complaint-search">
+            <input
+                type="text"
+                id="complaintSearch"
+                placeholder="Search by Complaint ID or Category..."
+            >
+        </div>
+
+        <!-- Status Filter -->
+        <div class="status-filter">
+            <select id="statusFilter">
+                <option value="">All Statuses</option>
+                <option value="Submitted">Submitted</option>
+                <option value="Assigned">Assigned</option>
+                <option value="Under Investigation">Under Investigation</option>
+                <option value="Action In Progress">Action In Progress</option>
+                <option value="Solution Proposed">Solution Proposed</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Reopened">Reopened</option>
+            </select>
+        </div>
+
+        <!-- Department Filter -->
+        <div class="department-filter">
+            <select id="departmentFilter">
+                <option value="">All Departments</option>
+                <option value="Sanitation Department">Sanitation Department</option>
+                <option value="Maintenance Department">Maintenance Department</option>
+                <option value="Review Committee">Review Committee</option>
+                <option value="Academic Department">Academic Department</option>
+                <option value="Transportation Department">Transportation Department</option>
+                <option value="Hostel Department">Hostel Department</option>
+            </select>
+        </div>
+
+        <!-- Date Filter -->
+        <div class="date-filter">
+            <label for="fromDate">From Date:</label>
+            <input type="date" id="fromDate">
+
+            <label for="toDate">To Date:</label>
+            <input type="date" id="toDate">
+        </div>
+
+        <!-- Dashboard Statistics -->
+        {% set ns = namespace(total=0, pending=0, resolved=0) %}
+
+        {% for complaint in complaints %}
+            {% set ns.total = ns.total + 1 %}
+
+            {% if complaint[3] == "Resolved" %}
+                {% set ns.resolved = ns.resolved + 1 %}
+            {% else %}
+                {% set ns.pending = ns.pending + 1 %}
+            {% endif %}
+        {% endfor %}
+
+        <div class="statistics">
+            <div class="stat-card">
+                <h3>Total Complaints</h3>
+                <h2>{{ ns.total }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Pending Complaints</h3>
+                <h2>{{ ns.pending }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Resolved Complaints</h3>
+                <h2>{{ ns.resolved }}</h2>
+            </div>
+        </div>
+
+        <!-- Department-wise Complaints -->
+        <h2>Department-wise Complaints</h2>
+
+        {% for department, department_list in department_complaints.items() %}
+
+            <h3>{{ department }}</h3>
+
+            {% if department_list %}
+
+                {% for complaint in department_list %}
+                    <div class="complaint-card">
+                        <h4>Complaint ID: {{ complaint[0] }}</h4>
+
+                        <p>Category: {{ complaint[6] }}</p>
+
+                        <p>
+                            Status:
+                            <span class="status-badge status-{{ complaint[3]|lower|replace(' ', '-') }}">
+                                {{ complaint[3] }}
+                            </span>
+                        </p>
+                    </div>
+                {% endfor %}
+
+            {% else %}
+                <p>No complaints assigned to this department.</p>
+            {% endif %}
+
+            <hr>
+
+        {% endfor %}
+
+        <!-- Individual Complaint Management -->
+        <h2>Manage Complaints</h2>
+
+        {% for complaint in complaints %}
+
+            <div class="management-complaint">
+
+                <h3>Complaint ID: {{ complaint[0] }}</h3>
+
+                <p><strong>Institution:</strong> {{ complaint[1] }}</p>
+                <p><strong>Description:</strong> {{ complaint[2] }}</p>
+
+                <p>
+                    <strong>Status:</strong>
+                    <span class="status-badge status-{{ complaint[3]|lower|replace(' ', '-') }}">
+                        {{ complaint[3] }}
+                    </span>
+                </p>
+
+                <p><strong>Department:</strong> {{ complaint[4] }}</p>
+                <p><strong>Solution Details:</strong> {{ complaint[5] }}</p>
+                <p><strong>Category:</strong> {{ complaint[6] }}</p>
+                <p><strong>Submitted Date:</strong> {{ complaint[7] }}</p>
+
+                <!-- Assign Department -->
+                <form action="/assign_department/{{ complaint[0] }}" method="POST">
+                    <label>Select Department:</label>
+
+                    <select name="department" required>
+                        <option value="">Choose Department</option>
+                        <option value="Sanitation Department">Sanitation Department</option>
+                        <option value="Maintenance Department">Maintenance Department</option>
+                        <option value="Review Committee">Review Committee</option>
+                        <option value="Academic Department">Academic Department</option>
+                        <option value="Transportation Department">Transportation Department</option>
+                        <option value="Hostel Department">Hostel Department</option>
+                    </select>
+
+                    <button type="submit">Assign Department</button>
+                </form>
+
+                <br>
+
+                <!-- Update Complaint Status -->
+                <form action="/update_status/{{ complaint[0] }}" method="POST">
+                    <label>Update Complaint Status:</label>
+
+                    <select name="status" required>
+                        <option value="">Choose Status</option>
+                        <option value="Submitted">Submitted</option>
+                        <option value="Assigned">Assigned</option>
+                        <option value="Under Investigation">Under Investigation</option>
+                        <option value="Action In Progress">Action In Progress</option>
+                        <option value="Solution Proposed">Solution Proposed</option>
+                    </select>
+
+                    <button type="submit">Update Status</button>
+                </form>
+
+                <br>
+
+                <!-- Update Solution -->
+                <form action="/update_solution/{{ complaint[0] }}" method="POST">
+                    <label>Enter Solution Details:</label>
+
+                    <textarea
+                        name="solution"
+                        placeholder="Enter solution details..."
+                        required
+                    ></textarea>
+
+                    <button type="submit">Save Solution</button>
+                </form>
+
+                <hr>
+
+            </div>
+
+        {% else %}
+            <p>No complaints have been submitted yet.</p>
+        {% endfor %}
+
+    </main>
+
+    <footer>
+        <p>Fearless Voice - Your Voice, Your Rights.</p>
+    </footer>
+
+    <!-- Search, Status, Department and Date Filters -->
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const searchBox = document.getElementById("complaintSearch");
+        const statusFilter = document.getElementById("statusFilter");
+        const departmentFilter = document.getElementById("departmentFilter");
+        const fromDate = document.getElementById("fromDate");
+        const toDate = document.getElementById("toDate");
+
+        function filterComplaints() {
+
+            const searchValue = searchBox.value.toLowerCase().trim();
+            const selectedStatus = statusFilter.value.toLowerCase().trim();
+            const selectedDepartment = departmentFilter.value.toLowerCase().trim();
+
+            const startDate = fromDate.value;
+            const endDate = toDate.value;
+
+            const complaints = document.querySelectorAll(".management-complaint");
+
+            complaints.forEach(function (complaint) {
+
+                const complaintText = complaint.innerText.toLowerCase();
+
+                // Search Filter
+                const matchesSearch = complaintText.includes(searchValue);
+
+                // Status Filter
+                const statusElement = complaint.querySelector(".status-badge");
+
+                const complaintStatus = statusElement
+                    ? statusElement.innerText.trim().toLowerCase()
+                    : "";
+
+                const matchesStatus =
+                    selectedStatus === "" ||
+                    complaintStatus === selectedStatus;
+
+                // Department Filter
+                const paragraphs = complaint.querySelectorAll("p");
+
+                let complaintDepartment = "";
+
+                paragraphs.forEach(function (paragraph) {
+                    if (paragraph.innerText.trim().startsWith("Department:")) {
+                        complaintDepartment = paragraph.innerText
+                            .replace("Department:", "")
+                            .trim()
+                            .toLowerCase();
+                    }
+                });
+
+                const departments = complaintDepartment.split(",").map(function (department) {
+                    return department.trim();
+                });
+
+                const matchesDepartment =
+                    selectedDepartment === "" ||
+                    departments.includes(selectedDepartment);
+
+                // Date Filter
+                let complaintDate = "";
+
+                paragraphs.forEach(function (paragraph) {
+                    if (paragraph.innerText.trim().startsWith("Submitted Date:")) {
+                        complaintDate = paragraph.innerText
+                            .replace("Submitted Date:", "")
+                            .trim();
+                    }
+                });
+
+                const matchesFromDate =
+                    startDate === "" || complaintDate >= startDate;
+
+                const matchesToDate =
+                    endDate === "" || complaintDate <= endDate;
+
+                // Apply All Filters
+                complaint.style.display =
+                    matchesSearch &&
+                    matchesStatus &&
+                    matchesDepartment &&
+                    matchesFromDate &&
+                    matchesToDate
+                    ? ""
+                    : "none";
+
+            });
+        }
+
+        searchBox.addEventListener("input", filterComplaints);
+        statusFilter.addEventListener("change", filterComplaints);
+        departmentFilter.addEventListener("change", filterComplaints);
+        fromDate.addEventListener("change", filterComplaints);
+        toDate.addEventListener("change", filterComplaints);
+
+    });
+    </script>
+
+</body>
+</html>
